@@ -64,10 +64,20 @@ export function TechHeader() {
           <Link
             href="/registration"
             onClick={() => setOpen(false)}
-            className="py-3 text-[0.95rem] font-medium text-gold-light transition-colors hover:text-white md:py-1 md:text-sm"
+            className="whitespace-nowrap py-3 text-[0.95rem] text-white transition-colors hover:text-gold-light md:py-1 md:text-sm"
           >
             Our Talent Hub
           </Link>
+
+          <a
+            href="https://main.d2fm66ggbkeg8k.amplifyapp.com/login"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+            className="whitespace-nowrap py-3 text-[0.95rem] text-white transition-colors hover:text-gold-light md:py-1 md:text-sm"
+          >
+            HVK Hub
+          </a>
         </nav>
 
         <div className="flex items-center gap-3">
