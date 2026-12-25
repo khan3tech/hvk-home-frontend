@@ -6,8 +6,9 @@ export const TECH_EMAIL = "info@hvktech.in";
 export const TECH_ADDRESS =
   "HIG 216, Beside Bank of Baroda, 2nd Floor, Phase 1 & 2, Kukatpally, Hyderabad, Telangana 500072";
 export const TECH_PHONES = [
-  { label: "+91 76719 18171", href: "tel:+917671918171" },
+  { label: "+91 93919 90627", href: "tel:+919391990627" },
   { label: "+91 81212 88894", href: "tel:+918121288894" },
+  { label: "+91 76719 18171", href: "tel:+917671918171" },
 ];
 
 export const TECH_NAV_LINKS: NavLink[] = [
@@ -21,9 +22,10 @@ export const TECH_NAV_LINKS: NavLink[] = [
 // Placeholder profile URLs — replace with HVK's real social accounts.
 export const TECH_SOCIAL_LINKS = [
   { label: "LinkedIn", href: "https://www.linkedin.com", icon: "linkedin" },
-  { label: "Instagram", href: "https://www.instagram.com/hvk.tech_innovations", icon: "instagram" },
-  { label: "YouTube", href: "https://www.youtube.com/@hvktechinnovation", icon: "youtube" },
-  { label: "X", href: "https://x.com", icon: "x" },
+  { label: "Instagram", href: "https://www.instagram.com/hvk.tech_innovations/", icon: "instagram" },
+  { label: "YouTube", href: "https://www.youtube.com/@HvkDigitalInnovations", icon: "youtube" },
+  { label: "X", href: "https://x.com/HvktechPvtLtd", icon: "x" },
+  { label: "Facebook", href: "https://www.facebook.com/people/Hvk-Tech-Innovations-Pvt-Ltd/61595341094447/", icon: "facebook" },
 ] as const;
 
 export const TECH_HERO_WORDS = [

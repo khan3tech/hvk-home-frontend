@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from "lucide-react";
 import { TECH_ADDRESS, TECH_EMAIL, TECH_FOOTER_GROUPS, TECH_PHONES, TECH_SOCIAL_LINKS } from "@/lib/tech-constants";
 import { TechBrand } from "./tech-brand";
 import { TechSubscribe } from "./tech-subscribe";
@@ -12,11 +12,14 @@ function XIcon({ className }: { className?: string }) {
   );
 }
 
+
+
 const SOCIAL_ICONS = {
   linkedin: Linkedin,
   instagram: Instagram,
   youtube: Youtube,
   x: XIcon,
+  facebook:Facebook,
 };
 
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
