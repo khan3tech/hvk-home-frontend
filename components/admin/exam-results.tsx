@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Pencil } from "lucide-react";
 import type { Page, SkillExamAttemptAdmin, SkillExamDecision, SkillTerminationReason } from "@/types/api";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/portal/form-field";
@@ -48,6 +48,8 @@ export function ExamResults() {
   const [busyId, setBusyId] = React.useState<string | null>(null);
   const [deciding, setDeciding] = React.useState<{ id: string; decision: SkillExamDecision } | null>(null);
   const [reload, setReload] = React.useState(0);
+    const [editingId, setEditingId] = React.useState<string | null>(null);
+      const [marks, setMarks] = React.useState("");
 
   React.useEffect(() => {
     let cancelled = false;
@@ -77,7 +79,7 @@ export function ExamResults() {
     setError(null);
     try {
       await adminSkillExamApi.allowNewAttempt(row.id);
-      setNotice(`${row.candidate?.fullName ?? "The candidate"} can now start one more exam.`);
+      // setNotice(`${row.candidate?.fullName ?? "The candidate"} can now start one more exam.`);
       setReload((n) => n + 1);
     } catch (err) {
       setError(errorMessage(err));
@@ -86,15 +88,15 @@ export function ExamResults() {
     }
   }
 
-  async function decide(row: SkillExamAttemptAdmin, decision: SkillExamDecision) {
+    async function decide(row: SkillExamAttemptAdmin, decision: SkillExamDecision) {
     const name = row.candidate?.fullName ?? "this candidate";
     if (row.decision && !window.confirm(`Change ${name}'s result to ${DECISION_LABEL[decision]}? They will be emailed again.`)) return;
     setDeciding({ id: row.id, decision });
     setNotice(null);
     setError(null);
     try {
-      await adminSkillExamApi.decide(row.id, decision);
-      setNotice(`${row.candidate?.fullName ?? "The candidate"} is marked ${DECISION_LABEL[decision]} and has been emailed.`);
+      await adminSkillExamApi.adminDecide(row.id, decision);
+      setNotice(`${name} marked ${DECISION_LABEL[decision]}.`);
       setReload((n) => n + 1);
     } catch (err) {
       setError(errorMessage(err));
@@ -102,8 +104,36 @@ export function ExamResults() {
       setDeciding(null);
     }
   }
-
+      async function updateMarks(row: SkillExamAttemptAdmin, correctCount: number) {
+    if (!window.confirm(`Are you sure you want to update the marks to ${correctCount} of ${row.questionCount}?`)) return;
+    setNotice(null);
+    setError(null);
+    try {
+      await adminSkillExamApi.updateMarks(row.id, correctCount);
+      setNotice("Marks updated.");
+      setReload((n) => n + 1);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
   const pages = data ? Math.max(1, Math.ceil(data.total / LIMIT)) : 1;
+        async function saveMarks(row: SkillExamAttemptAdmin, value: string) {
+    setEditingId(null);
+    if (value === "") return;
+    if (Number(value) > Number(row.questionCount)) {
+      setError(`Enter a number from 0 to ${row.questionCount}`);
+      return;
+    }
+    if (!window.confirm(`Are you sure you want to update the marks to ${value}?`)) return;
+    try {
+      await adminSkillExamApi.updateMarks(row.id, Number(value));
+      setError(null);
+      setReload((n) => n + 1);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+  // const pages = data ? Math.max(1, Math.ceil(data.total / LIMIT)) : 1;
   return (
     <AdminShell title="Exam results">
       <form
@@ -165,6 +195,7 @@ export function ExamResults() {
                 <th scope="col" className="px-5 py-3">Exam status</th>
                 <th scope="col" className="px-5 py-3">Correct answers</th>
                 <th scope="col" className="px-5 py-3">Decision</th>
+                                <th scope="col" className="px-5 py-3">Admin decision</th>
                 <th scope="col" className="px-5 py-3">Finished</th>
                 <th scope="col" className="px-5 py-3">Feedback</th>
                 <th scope="col" className="px-5 py-3"><span className="sr-only">Actions</span></th>
@@ -198,35 +229,53 @@ export function ExamResults() {
                         "—"
                       )}
                     </td>
-                    <td className="px-5 py-3">
-                      {row.decision ? (
-                        <p className={row.decision === "qualified" ? "font-semibold text-green-700 dark:text-green-400" : "font-semibold text-red-700 dark:text-red-400"}>
-                          {DECISION_LABEL[row.decision]}
-                        </p>
-                      ) : row.state === "in_progress" ? (
-                        "—"
-                      ) : (
-                        <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">Awaiting decision</p>
-                      )}
+                                                                             <td className="px-5 py-3">
+                      <p
+  className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+    row.decision === "qualified"
+      ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+      : row.decision === "disqualified"
+        ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+        : "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
+  }`}
+>
+  {row.decision ? DECISION_LABEL[row.decision] : "Awaiting decision"}
+</p>
                       {row.state !== "in_progress" ? (
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {(["qualified", "disqualified"] as const)
-                            .filter((d) => d !== row.decision)
-                            .map((d) => (
-                              <Button
-                                key={d}
-                                size="sm"
-                                variant={d === "qualified" && !row.decision ? "primary" : "outline"}
-                                aria-label={`${d === "qualified" ? "Qualify" : "Disqualify"} ${row.candidate?.fullName ?? "candidate"}`}
-                                disabled={deciding !== null && !(deciding.id === row.id && deciding.decision === d)}
-                                loading={deciding?.id === row.id && deciding.decision === d}
-                                onClick={() => void decide(row, d)}
-                              >
-                                {d === "qualified" ? "Qualify" : "Disqualify"}
-                              </Button>
-                            ))}
+                        <div className="mt-2 flex gap-2">
+                          {(["qualified", "disqualified"] as const).filter((d) => d !== row.decision).map((d) => (
+                            <Button key={d} size="sm" variant="outline" disabled={row.adminMarks == null || deciding !== null} onClick={() => void decide(row, d)}>
+                              {d === "qualified" ? "Qualify" : "Disqualify"}
+                            </Button>
+                          ))}
                         </div>
                       ) : null}
+                    </td>
+                    <td className="px-5 py-3">
+                      {row.state === "in_progress" ? (
+                        "—"
+                      ) : editingId === row.id ? (
+                        <input
+                          inputMode="numeric"
+                          autoFocus
+                          aria-label="Marks"
+                          defaultValue={row.adminMarks ?? ""}
+                          className={`${selectClass} w-16`}
+                          onChange={(e) => { e.target.value = e.target.value.replace(/\D/g, ""); }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Escape") e.currentTarget.value = "";
+                            if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur();
+                          }}
+                          onBlur={(e) => void saveMarks(row, e.currentTarget.value)}
+                        />
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <span>{row.adminMarks == null ? "No marks" : `${row.adminMarks} of ${row.questionCount}`}</span>
+                          <Button size="sm" variant="outline" aria-label="Edit marks" onClick={() => setEditingId(row.id)}>
+                            <Pencil className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      )}
                     </td>
                     <td className="px-5 py-3 text-muted">{row.completedAt ? formatDateTime(row.completedAt) : "—"}</td>
                     <td className="px-5 py-3">

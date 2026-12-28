@@ -487,4 +487,6 @@ export interface SkillExamAttemptAdmin {
   releasedAt: string | null;
   canAllowNewAttempt: boolean;
   feedback: { rating: number; comments: string; at: string } | null;
+    adminDecision: SkillExamDecision | null;
+      adminMarks: number | null;
 }

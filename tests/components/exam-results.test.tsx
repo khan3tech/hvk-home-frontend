@@ -13,6 +13,7 @@ const { ExamResults } = await import("@/components/admin/exam-results");
 
 const row = (over: Partial<SkillExamAttemptAdmin> = {}): SkillExamAttemptAdmin => ({
   id: "att1",
+    adminDecision: null,
   candidate: { id: "c1", fullName: "Hari Kumar", email: "hari@example.com", phone: "+919812345678" },
   exam: { id: "ex1", title: "Full Stack Development exam" },
   state: "submitted",

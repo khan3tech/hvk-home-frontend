@@ -35,6 +35,8 @@ export const adminSkillExamApi = {
     apiFetch<Page<SkillExamAttemptAdmin>>("/admin/skill-exam-attempts", { query: { ...q } }),
   decide: (attemptId: string, decision: SkillExamDecision) =>
     apiFetch<{ id: string; decision: SkillExamDecision; decidedAt: string | null }>(`/admin/skill-exam-attempts/${enc(attemptId)}/decision`, { method: "POST", body: { decision } }),
+    adminDecide: (attemptId: string, decision: SkillExamDecision) =>
+    apiFetch<{ id: string; adminDecision: SkillExamDecision }>(`/admin/skill-exam-attempts/${enc(attemptId)}/admin-decision`, { method: "POST", body: { decision } }),
   allowNewAttempt: (attemptId: string) =>
     apiFetch<{ id: string; releasedAt: string | null }>(`/admin/skill-exam-attempts/${enc(attemptId)}/allow-new-attempt`, { method: "POST" }),
   list: () => apiFetch<SkillExamAdmin[]>("/admin/skill-exams"),
@@ -43,4 +45,6 @@ export const adminSkillExamApi = {
   update: (id: string, input: SkillExamInput) => apiFetch<SkillExamAdminDetail>(`/admin/skill-exams/${enc(id)}`, { method: "PUT", body: input }),
   publish: (id: string) => apiFetch<SkillExamAdminDetail>(`/admin/skill-exams/${enc(id)}/publish`, { method: "POST" }),
   archive: (id: string) => apiFetch<SkillExamAdminDetail>(`/admin/skill-exams/${enc(id)}/archive`, { method: "POST" }),
+    updateMarks: (attemptId: string, correctCount: number) =>
+    apiFetch<{ id: string }>(`/admin/skill-exam-attempts/${enc(attemptId)}/admin-marks`, { method: "POST", body: { correctCount } }),
 };
