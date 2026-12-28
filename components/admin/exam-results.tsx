@@ -48,8 +48,7 @@ export function ExamResults() {
   const [busyId, setBusyId] = React.useState<string | null>(null);
   const [deciding, setDeciding] = React.useState<{ id: string; decision: SkillExamDecision } | null>(null);
   const [reload, setReload] = React.useState(0);
-    const [editingId, setEditingId] = React.useState<string | null>(null);
-      const [marks, setMarks] = React.useState("");
+  const [editingId, setEditingId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -102,18 +101,6 @@ export function ExamResults() {
       setError(errorMessage(err));
     } finally {
       setDeciding(null);
-    }
-  }
-      async function updateMarks(row: SkillExamAttemptAdmin, correctCount: number) {
-    if (!window.confirm(`Are you sure you want to update the marks to ${correctCount} of ${row.questionCount}?`)) return;
-    setNotice(null);
-    setError(null);
-    try {
-      await adminSkillExamApi.updateMarks(row.id, correctCount);
-      setNotice("Marks updated.");
-      setReload((n) => n + 1);
-    } catch (err) {
-      setError(errorMessage(err));
     }
   }
   const pages = data ? Math.max(1, Math.ceil(data.total / LIMIT)) : 1;
