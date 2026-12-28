@@ -13,7 +13,8 @@ const { ExamResults } = await import("@/components/admin/exam-results");
 
 const row = (over: Partial<SkillExamAttemptAdmin> = {}): SkillExamAttemptAdmin => ({
   id: "att1",
-    adminDecision: null,
+  adminDecision: null,
+  adminMarks: 64,
   candidate: { id: "c1", fullName: "Hari Kumar", email: "hari@example.com", phone: "+919812345678" },
   exam: { id: "ex1", title: "Full Stack Development exam" },
   state: "submitted",
@@ -75,15 +76,15 @@ describe("Staff: exam results (QA item 11)", () => {
   });
 
   it("lets staff mark a finished exam Qualified or Disqualified, asking before a change", async () => {
-    let decision: string | null = null;
+    let adminDecision: string | null = null;
     const bodies: unknown[] = [];
     server.use(
-      http.get(`${API}/admin/skill-exam-attempts`, () => ok({ items: [row({ decision: decision as SkillExamAttemptAdmin["decision"] })], page: 1, limit: 20, total: 1 })),
-      http.post(`${API}/admin/skill-exam-attempts/att1/decision`, async ({ request }) => {
+      http.get(`${API}/admin/skill-exam-attempts`, () => ok({ items: [row({ adminDecision: adminDecision as SkillExamAttemptAdmin["adminDecision"] })], page: 1, limit: 20, total: 1 })),
+      http.post(`${API}/admin/skill-exam-attempts/att1/admin-decision`, async ({ request }) => {
         const body = (await request.json()) as { decision: string };
         bodies.push(body);
-        decision = body.decision;
-        return ok({ id: "att1", decision, decidedAt: "2026-11-19T08:00:00Z" });
+        adminDecision = body.decision;
+        return ok({ id: "att1", adminDecision });
       }),
     );
     const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);

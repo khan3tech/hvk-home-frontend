@@ -79,7 +79,7 @@ export function ExamResults() {
     setError(null);
     try {
       await adminSkillExamApi.allowNewAttempt(row.id);
-      // setNotice(`${row.candidate?.fullName ?? "The candidate"} can now start one more exam.`);
+      setNotice(`${row.candidate?.fullName ?? "The candidate"} can now start one more exam.`);
       setReload((n) => n + 1);
     } catch (err) {
       setError(errorMessage(err));
@@ -90,13 +90,13 @@ export function ExamResults() {
 
     async function decide(row: SkillExamAttemptAdmin, decision: SkillExamDecision) {
     const name = row.candidate?.fullName ?? "this candidate";
-    if (row.decision && !window.confirm(`Change ${name}'s result to ${DECISION_LABEL[decision]}? They will be emailed again.`)) return;
+    if (row.adminDecision && !window.confirm(`Change ${name}'s result to ${DECISION_LABEL[decision]}? They will be emailed again.`)) return;
     setDeciding({ id: row.id, decision });
     setNotice(null);
     setError(null);
     try {
       await adminSkillExamApi.adminDecide(row.id, decision);
-      setNotice(`${name} marked ${DECISION_LABEL[decision]}.`);
+      setNotice(`${name} is marked ${DECISION_LABEL[decision]} and has been emailed.`);
       setReload((n) => n + 1);
     } catch (err) {
       setError(errorMessage(err));
@@ -232,19 +232,26 @@ export function ExamResults() {
                                                                              <td className="px-5 py-3">
                       <p
   className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-    row.decision === "qualified"
+    row.adminDecision === "qualified"
       ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-      : row.decision === "disqualified"
+      : row.adminDecision === "disqualified"
         ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
         : "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
   }`}
 >
-  {row.decision ? DECISION_LABEL[row.decision] : "Awaiting decision"}
+  {row.adminDecision ? DECISION_LABEL[row.adminDecision] : "Awaiting decision"}
 </p>
                       {row.state !== "in_progress" ? (
                         <div className="mt-2 flex gap-2">
-                          {(["qualified", "disqualified"] as const).filter((d) => d !== row.decision).map((d) => (
-                            <Button key={d} size="sm" variant="outline" disabled={row.adminMarks == null || deciding !== null} onClick={() => void decide(row, d)}>
+                          {(["qualified", "disqualified"] as const).filter((d) => d !== row.adminDecision).map((d) => (
+                            <Button
+                              key={d}
+                              size="sm"
+                              variant="outline"
+                              aria-label={`${d === "qualified" ? "Qualify" : "Disqualify"} ${row.candidate?.fullName ?? "candidate"}`}
+                              disabled={row.adminMarks == null || deciding !== null}
+                              onClick={() => void decide(row, d)}
+                            >
                               {d === "qualified" ? "Qualify" : "Disqualify"}
                             </Button>
                           ))}
